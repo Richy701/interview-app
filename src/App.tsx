@@ -151,6 +151,13 @@ export default function App() {
     return demoScheduled.filter(i => date && isSameDay(i.date, date))
   }, [date])
 
+  const handleCandidateParsed = (id: string, candidate: any) => {
+    setCandidates(prev => ({ ...prev, [id]: candidate }))
+    setActiveCandidate(id)
+    setShowUploader(false)
+    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#05979A', '#1A1A1B'] })
+  }
+
   const handleFinalize = () => {
     if (!activeCandidate || !date) return
     setIsSending(true)
@@ -311,7 +318,7 @@ export default function App() {
            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-[50%] lg:max-w-none">
              <div className="flex items-center bg-muted p-1 rounded-full shrink-0">
                {Object.keys(candidates).map(id => (
-                 <button key={id} onClick={() => {setActiveCandidate(id); setIsSent(false)}} 
+                 <button key={id} onClick={() => {setActiveCandidate(id); setIsSent(false); setShowUploader(false)}} 
                   className={cn(
                     "h-7 lg:h-8 px-3 lg:px-5 rounded-full text-[8px] lg:text-[9px] font-black uppercase tracking-widest transition-all shrink-0", 
                     activeCandidate === id ? "bg-card text-[#05979A] shadow-sm" : "text-muted-foreground"
@@ -323,10 +330,24 @@ export default function App() {
              <Button variant="ghost" size="icon" className="lg:hidden text-muted-foreground h-9 w-9 rounded-full bg-muted" onClick={() => setShowPrep(true)}>
                <MessageSquare className="w-4 h-4" />
              </Button>
+             <div className="h-8 w-px bg-border mx-1 hidden lg:block" />
+             <Button 
+               onClick={() => setShowUploader(true)}
+               className="h-9 w-9 lg:h-10 lg:w-10 rounded-full bg-[#05979A] hover:bg-[#05979A]/90 text-white shadow-lg shadow-[#05979A]/20 transition-all active:scale-90 p-0"
+             >
+               <Plus className="w-5 h-5" />
+             </Button>
            </div>
         </header>
 
-        {isSent ? (
+        {showUploader ? (
+          <div className="flex-1 overflow-y-auto bg-background p-4 lg:p-10">
+            <CvUploader 
+              onCandidateParsed={handleCandidateParsed} 
+              onCancel={() => setShowUploader(false)} 
+            />
+          </div>
+        ) : isSent ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-6 animate-in zoom-in duration-500">
             <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-[2.5rem] bg-[#05979A]/10 border-2 border-[#05979A]/20 flex items-center justify-center"><CheckCircle2 className="w-10 h-10 lg:w-12 lg:h-12 text-[#05979A]" /></div>
             <h2 className="text-3xl lg:text-4xl font-black tracking-tighter uppercase italic text-foreground">Sent</h2>
@@ -445,18 +466,16 @@ export default function App() {
 
             {/* COLUMN 3: PREP AREA */}
             <div className={cn(
-              "fixed lg:static inset-y-0 right-0 z-50 w-[85%] max-w-[460px] lg:w-[460px] bg-card border-l border-border flex flex-col shrink-0 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none p-6 lg:p-10 pb-24 lg:pb-10",
+              "fixed lg:static inset-y-0 right-0 z-50 w-[85%] max-w-[460px] lg:w-[460px] bg-background border-l border-border flex flex-col shrink-0 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none p-6 lg:p-10 pb-24 lg:pb-10",
               showPrep ? "translate-x-0" : "translate-x-full lg:translate-x-0"
             )}>
                <div className="space-y-6 flex-1 flex flex-col">
                  <div className="flex items-center justify-between">
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground flex items-center gap-2">
-                      <MessageSquare className="w-4 h-4 text-[#05979A]" /> Prep Workspace
-                    </h3>
+                    <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-[#05979A]">Prep Workspace</h3>
                     <div className="flex items-center gap-4">
                       <button 
                         onClick={() => setNotes('')}
-                        className="text-[8px] font-black uppercase tracking-widest text-[#05979A] hover:underline"
+                        className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-[#05979A] transition-colors"
                       >
                         Clear
                       </button>
@@ -469,17 +488,16 @@ export default function App() {
                  
                  <div className="flex-1 flex flex-col min-h-0 space-y-6">
                    <div className="relative group flex-1 flex flex-col">
-                     <div className="absolute -inset-2 bg-[#05979A]/5 rounded-[3.5rem] blur-2xl opacity-0 group-focus-within:opacity-100 transition-opacity pointer-events-none" />
                      <textarea 
                         value={notes} 
                         onChange={e => setNotes(e.target.value.slice(0, 1000))} 
                         placeholder="Draft agenda items..." 
-                        className="relative flex-1 w-full p-8 lg:p-10 rounded-[2.5rem] lg:rounded-[3.5rem] bg-background border-2 border-border resize-none text-[13px] font-medium focus:ring-0 focus:border-[#05979A] shadow-xl leading-relaxed placeholder:text-muted-foreground text-foreground transition-all z-10" 
+                        className="relative flex-1 w-full p-8 lg:p-10 rounded-[2.5rem] lg:rounded-[3.5rem] bg-card border-2 border-border resize-none text-[13px] font-medium focus:ring-0 focus:border-[#05979A] shadow-xl leading-relaxed placeholder:text-muted-foreground text-foreground transition-all z-10" 
                      />
                    </div>
                    
                    <div className="shrink-0 space-y-4">
-                      <p className="text-[9px] font-black uppercase tracking-widest text-[#05979A] ml-2">Smart Prompts</p>
+                      <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-2">Smart Prompts</p>
                       <div className="flex flex-wrap gap-2">
                          {[
                            { label: "Intro", text: "• Walk through your background." },
@@ -493,7 +511,7 @@ export default function App() {
                                e.preventDefault();
                                setNotes(prev => prev + (prev ? "\n" : "") + prompt.text);
                              }}
-                             className="px-4 py-2 rounded-full bg-muted border border-border text-[9px] font-black uppercase tracking-widest text-muted-foreground hover:text-[#05979A] hover:border-[#05979A]/30 transition-all active:scale-95 shadow-sm relative z-20 cursor-pointer"
+                             className="px-4 py-2 rounded-full bg-card border border-border text-[9px] font-black uppercase tracking-widest text-muted-foreground hover:text-[#05979A] hover:border-[#05979A]/30 transition-all active:scale-95 shadow-sm relative z-20 cursor-pointer"
                            >
                              + {prompt.label}
                            </button>
@@ -503,15 +521,15 @@ export default function App() {
                  </div>
                </div>
 
-               <div className="mt-8 bg-primary text-primary-foreground p-6 lg:p-8 rounded-[2.5rem] lg:rounded-[3rem] space-y-6 shadow-2xl relative overflow-hidden group border border-primary-foreground/10">
-                  <div className="absolute top-0 right-0 w-40 h-40 bg-[#05979A] opacity-20 blur-[60px] -mr-20 -mt-20 pointer-events-none group-hover:opacity-30 transition-opacity duration-700" />
+               <div className="mt-8 bg-[#05979A] text-white p-6 lg:p-8 rounded-[2.5rem] lg:rounded-[3rem] space-y-6 shadow-2xl relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 w-40 h-40 bg-white opacity-10 blur-[60px] -mr-20 -mt-20 pointer-events-none group-hover:opacity-20 transition-opacity duration-700" />
                   
                   <div className="flex items-center gap-4 lg:gap-5 relative z-10">
-                     <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-2xl bg-primary-foreground/10 flex items-center justify-center border border-primary-foreground/10 shadow-inner group-hover:scale-110 transition-transform duration-500"><Link2 className="w-5 h-5 lg:w-6 lg:h-6" /></div>
+                     <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-2xl bg-white/20 flex items-center justify-center border border-white/20 shadow-inner group-hover:scale-110 transition-transform duration-500"><Link2 className="w-5 h-5 lg:w-6 lg:h-6 text-white" /></div>
                      <div className="min-w-0">
-                        <p className="text-[8px] font-black uppercase tracking-[0.5em] text-[#05979A] mb-1">Status: Ready</p>
-                        <h4 className="text-xs lg:text-sm font-black uppercase tracking-tight italic truncate pr-2 text-primary-foreground">
-                          {current?.name.split(' ')[0]} / {date ? format(date, "MMM do") : "..."}
+                        <p className="text-[8px] font-black uppercase tracking-[0.5em] text-white/70 mb-1">Action Hub</p>
+                        <h4 className="text-xs lg:text-sm font-black uppercase tracking-tight italic truncate pr-2 text-white">
+                          {current?.name.split(' ')[0] || "Select"} / {date ? format(date, "MMM do") : "..."}
                         </h4>
                      </div>
                   </div>
@@ -519,12 +537,12 @@ export default function App() {
                   <Button 
                     disabled={!current || !date || isSending} 
                     onClick={handleFinalize} 
-                    className="w-full h-12 lg:h-14 bg-[#05979A] hover:bg-primary-foreground hover:text-primary text-white rounded-[1.25rem] lg:rounded-[1.5rem] font-black uppercase text-[10px] lg:text-xs tracking-[0.2em] transition-all shadow-lg active:scale-95 py-0 border-none outline-none"
+                    className="w-full h-12 lg:h-14 bg-white hover:bg-slate-100 text-[#05979A] rounded-[1.25rem] lg:rounded-[1.5rem] font-black uppercase text-[10px] lg:text-xs tracking-[0.2em] transition-all shadow-lg active:scale-95 py-0 border-none outline-none"
                   >
                      {isSending ? (
-                       <div className="flex items-center gap-3"><Loader2 className="w-4 h-4 animate-spin text-white" /> Finalizing...</div>
+                       <div className="flex items-center gap-3"><Loader2 className="w-4 h-4 animate-spin text-[#05979A]" /> Finalizing...</div>
                      ) : (
-                       <div className="flex items-center gap-3 text-white group-hover:gap-5 transition-all">Dispatch <ArrowRight className="w-4 h-4" /></div>
+                       <div className="flex items-center gap-3 group-hover:gap-5 transition-all">Dispatch Invite <ArrowRight className="w-4 h-4" /></div>
                      )}
                   </Button>
                </div>
