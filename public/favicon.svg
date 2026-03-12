@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#05979A"/>
+  <!-- D letter -->
+  <path d="M80 120h100c90 0 150 60 150 136s-60 136-150 136H80V120zm60 52v168h40c56 0 90-36 90-84s-34-84-90-84h-40z" fill="white"/>
+  <!-- R letter -->
+  <path d="M290 120h90c50 0 80 30 80 72 0 36-22 62-56 70l64 130h-64l-56-122h-2v122h-56V120zm56 48v56h30c20 0 32-12 32-28s-12-28-32-28h-30z" fill="white"/>
+</svg>
