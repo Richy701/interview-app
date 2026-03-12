@@ -2,8 +2,21 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+/* Add to the top of src/index.css */
+.disable-transitions * {
+  transition: none !important;
+}
 
-@custom-variant dark (&:is(.dark *));
+/* Prevents white/black flashes on the background */
+html {
+  background-color: #F8FAFC;
+}
+
+html.dark {
+  background-color: #050505;
+}
+
+@variant dark (&:where(.dark, .dark *));
 
 /* This ensures the browser uses the full height of your screen */
 @layer base {
